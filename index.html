@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprender - Simulação de Prova</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --accent: #ec4899;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(90deg, #4f46e5, #ec4899);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        .header-btns button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .header-btns button:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .menu-hero {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .menu-hero h2 {
+            font-size: 2.2rem;
+            color: #4f46e5;
+            margin-bottom: 10px;
+        }
+
+        .menu-hero p {
+            color: #6b7280;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn-main {
+            background: linear-gradient(90deg, #4f46e5, #ec4899);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px 0;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4f46e5;
+            border: 2px solid #4f46e5;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            transition: background 0.2s;
+            margin: 10px 0;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .option-btn.correct {
+            background: #d1fae5 !important;
+            border-color: var(--success) !important;
+            color: #065f46 !important;
+        }
+
+        .option-btn.incorrect {
+            background: #fee2e2 !important;
+            border-color: var(--error) !important;
+            color: #991b1b !important;
+        }
+
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-nav {
+            background: #e5e7eb;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #4b5563;
+            transition: background 0.2s;
+        }
+
+        .btn-nav:hover {
+            background: #d1d5db;
+        }
+
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .admin-form label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        .admin-form input, .admin-form select, .admin-form textarea {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .feedback-banner {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+            animation: popUp 0.3s ease;
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback-banner.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .feedback-banner.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .results-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .results-card h2 {
+            font-size: 2rem;
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ec4899;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Cabeçalho (Título com toque triplo secreto para abrir o Admin se necessário) -->
+        <div class="header">
+            <h1 id="app-title" onclick="secretAdminAccess()" title="Aprender">Aprender - MININT</h1>
+            <div class="header-btns">
+                <button onclick="goToMenu()">Início</button>
+            </div>
+        </div>
+
+        <div class="content">
+            
+            <!-- 1. TELA DE MENU INICIAL -->
+            <div id="screen-menu" class="screen active">
+                <div class="menu-hero">
+                    <h2>Simulação de Prova</h2>
+                    <p>Ingresso aos Órgãos do MININT (Prova n.º 5 - 70 Questões)</p>
+                    <button class="btn-main" onclick="startQuiz()">Iniciar Simulado</button>
+                </div>
+            </div>
+
+            <!-- 2. TELA DO SIMULADO -->
+            <div id="screen-quiz" class="screen">
+                <div class="quiz-info">
+                    <span id="question-progress">Pergunta 1 de 70</span>
+                    <span id="score-counter">Acertos: 0</span>
+                </div>
+                
+                <div id="feedback-banner" class="feedback-banner"></div>
+                
+                <div class="question-title" id="question-text">Carregando pergunta...</div>
+                
+                <div class="options-list" id="options-container"></div>
+
+                <div class="quiz-nav">
+                    <button class="btn-nav" onclick="prevQuestion()">Recuar</button>
+                    <button class="btn-nav" onclick="exitQuiz()">Sair</button>
+                </div>
+            </div>
+
+            <!-- 3. TELA DE RESULTADOS -->
+            <div id="screen-results" class="screen">
+                <div class="results-card">
+                    <h2>Simulado Concluído!</h2>
+                    <p>Sua pontuação final:</p>
+                    <div class="score-display" id="final-score">0 / 0</div>
+                    <button class="btn-main" onclick="startQuiz()">Tentar Novamente</button><br>
+                    <button class="btn-secondary" onclick="goToMenu()">Voltar ao Menu</button>
+                </div>
+            </div>
+
+            <!-- 4. TELA DE LOGIN DO ADMIN -->
+            <div id="screen-admin-login" class="screen">
+                <div class="menu-hero">
+                    <h2>Área Restrita do Admin</h2>
+                    <p>Digite a senha para gerenciar o aplicativo</p>
+                    <input type="password" id="admin-pass" placeholder="Senha de acesso" style="padding: 12px; width: 80%; max-width: 300px; border-radius: 8px; border: 2px solid #d1d5db; margin-bottom: 15px; text-align: center;"><br>
+                    <button class="btn-main" onclick="verifyAdmin()">Entrar</button><br>
+                    <button class="btn-secondary" onclick="goToMenu()">Cancelar</button>
+                </div>
+            </div>
+
+            <!-- 5. TELA DE PAINEL DE CONTROLE DO ADMIN -->
+            <div id="screen-admin-panel" class="screen">
+                <h2 style="margin-bottom: 15px; color: #4f46e5;">Painel do Administrador</h2>
+                <div class="admin-form">
+                    <label>Enunciado da Nova Pergunta:</label>
+                    <textarea id="new-q" rows="3" placeholder="Digite a pergunta aqui..."></textarea>
+                    
+                    <label>Alternativa A:</label>
+                    <input type="text" id="new-a" placeholder="Opção A">
+                    
+                    <label>Alternativa B:</label>
+                    <input type="text" id="new-b" placeholder="Opção B">
+                    
+                    <label>Alternativa C:</label>
+                    <input type="text" id="new-c" placeholder="Opção C">
+                    
+                    <label>Alternativa D:</label>
+                    <input type="text" id="new-d" placeholder="Opção D">
+                    
+                    <label>Alternativa E:</label>
+                    <input type="text" id="new-e" placeholder="Opção E">
+                    
+                    <label>Alternativa F:</label>
+                    <input type="text" id="new-f" placeholder="Opção F">
+                    
+                    <label>Resposta Certa:</label>
+                    <select id="new-correct">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                    </select>
+
+                    <button class="btn-main" onclick="addNewQuestion()" style="margin-top: 10px; width: 100%; max-width: none;">Salvar Nova Pergunta</button>
+                    <button class="btn-secondary" onclick="goToMenu()" style="width: 100%; max-width: none;">Voltar ao Menu</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Efeitos Sonoros -->
+    <script>
+        function playSound(type) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(100, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }
+            } catch(e) {}
+        }
+    </script>
+
+    <!-- Banco de Dados Completo (70 Questões) e Lógica -->
+    <script>
+        let questionsData = [
+            { q: "O Ministério do Interior é:", options: ["Um órgão judicial independente", "Um departamento ministerial da Administração Central do Estado", "Uma empresa pública de segurança privada", "Um tribunal criminal", "Uma associação administrativa autónoma", "Um órgão legislativo provincial"], correct: "B" },
+            { q: "O Estatuto Orgânico do Ministério do Interior foi aprovado pelo:", options: ["Decreto Presidencial n.º 32/18, de 7 de Fevereiro", "Decreto Presidencial n.º 43/14, de 21 de Fevereiro", "Lei n.º 8/08, de 29 de Agosto", "Lei n.º 39/20, de 11 de Novembro", "Decreto Executivo n.º 413/26, de 17 de Agosto", "Decreto Presidencial n.º 41/14, de 21 de Fevereiro"], correct: "A" },
+            { q: "O Ministério do Interior actua, essencialmente, no domínio da:", options: ["Política monetária", "Justiça constitucional", "Ordem interna e segurança pública", "Educação superior", "Administração eleitoral", "Actividade bancária"], correct: "C" },
+            { q: "Integram os órgãos e serviços do MININT:", options: ["PNA, SIC, SME, Serviço Penitenciário e Serviço de Protecção Civil e Bombeiros", "Tribunal Supremo, Tribunal Constitucional e Assembleia Nacional", "Universidades, hospitais e bancos comerciais", "Administrações municipais e governos provinciais", "Empresas privadas de segurança", "Partidos políticos e associações juvenis"], correct: "A" },
+            { q: "A actuação do pessoal do MININT deve estar subordinada:", options: ["À vontade pessoal do agente", "Aos interesses familiares", "À Constituição, à lei, à disciplina e ao interesse público", "À pressão popular", "À influência partidária", "À conveniência privada"], correct: "C" },
+            { q: "A Polícia Nacional de Angola é uma instituição:", options: ["Privada, comercial e temporária", "Nacional, policial, permanente, regular, militarizada, uniformizada, armada e apartidária", "Judicial, universitária e privada", "Municipal, partidária e empresarial", "Exclusivamente administrativa e desarmada", "Estrangeira e diplomática"], correct: "B" },
+            { q: "A missão da Polícia Nacional inclui:", options: ["Julgar crimes e aplicar penas", "Garantir a ordem pública, combater a criminalidade e proteger pessoas e bens", "Aprovar leis penais", "Nomear juízes", "Substituir os tribunais", "Definir políticas monetárias"], correct: "B" },
+            { q: "O dia comemorativo da Polícia Nacional de Angola é:", options: ["4 de Abril", "11 de Novembro", "28 de Fevereiro", "17 de Setembro", "21 de Fevereiro", "22 de Agosto"], correct: "C" },
+            { q: "A Lei de Bases da Polícia Nacional é a:", options: ["Lei n.º 6/20, de 24 de Março", "Lei n.º 8/08, de 29 de Agosto", "Lei n.º 38/20, de 11 de Novembro", "Lei n.º 39/20, de 11 de Novembro", "Decreto Executivo n.º 413/26", "Decreto Presidencial n.º 179/17"], correct: "A" },
+            { q: "Quando a Polícia Nacional exerce funções de polícia criminal, deve:", options: ["Substituir o Ministério Público e os tribunais", "Auxiliar a administração da justiça nos termos da lei", "Aplicar penas imediatamente", "Fazer justiça popular", "Condenar o suspeito", "Ignorar o processo penal"], correct: "B" },
+            { q: "A função principal do Serviço de Investigação Criminal é:", options: ["Emitir passaportes", "Investigar crimes e auxiliar a administração da justiça", "Executar penas privativas de liberdade", "Combater incêndios", "Fiscalizar escolas", "Aprovar leis"], correct: "B" },
+            { q: "O Regulamento Orgânico do SIC foi aprovado pelo:", options: ["Decreto Presidencial n.º 179/17, de 9 de Agosto", "Decreto Presidencial n.º 189/17, de 18 de Agosto", "Decreto Presidencial n.º 184/17, de 11 de Agosto", "Decreto Presidencial n.º 185/17, de 11 de Agosto", "Decreto Executivo n.º 413/26, de 17 de Agosto", "Lei n.º 6/20, de 24 de Março"], correct: "A" },
+            { q: "No exercício da investigação criminal, o SIC deve:", options: ["Fabricar prova quando não houver testemunhas", "Actuar com legalidade, objectividade e respeito pelos direitos fundamentais", "Substituir o juiz", "Condenar o arguido", "Divulgar todos os autos nas redes sociais", "Usar tortura em crimes graves"], correct: "B" },
+            { q: "A preservação do local do crime serve para:", options: ["Permitir a entrada de curiosos", "Proteger vestígios e evitar contaminação da prova", "Criar espectáculo público", "Facilitar a destruição de objectos", "Impedir a investigação", "Substituir a perícia"], correct: "B" },
+            { q: "A cadeia de custódia é importante porque:", options: ["Permite usar objectos apreendidos para fins pessoais", "Garante a preservação, autenticidade e rastreabilidade da prova", "Autoriza a troca de vestígios", "Dispensa registo dos objectos", "Elimina a necessidade de perícia", "Permite entregar provas a populares"], correct: "B" },
+            { q: "O SME actua principalmente em matéria de:", options: ["Migração, estrangeiros e fronteiras", "Julgamento criminal", "Execução de penas", "Protecção civil e bombeiros", "Investigação de homicídios", "Ensino superior"], correct: "A" },
+            { q: "O Regulamento Orgânico do SME foi aprovado pelo:", options: ["Decreto Presidencial n.º 189/17, de 18 de Agosto", "Decreto Presidencial n.º 179/17, de 9 de Agosto", "Decreto Presidencial n.º 184/17, de 11 de Agosto", "Decreto Presidencial n.º 185/17, de 11 de Agosto", "Decreto Executivo n.º 413/26, de 17 de Agosto", "Lei n.º 39/20, de 11 de Novembro"], correct: "A" },
+            { q: "O regime da carreira específica do SME foi aprovado pelo:", options: ["Decreto Presidencial n.º 43/14, de 21 de Fevereiro", "Decreto Presidencial n.º 36/14, de 18 de Fevereiro", "Decreto Presidencial n.º 41/14, de 21 de Fevereiro", "Lei n.º 8/08, de 29 de Agosto", "Lei n.º 6/20, de 24 de Março", "Decreto Presidencial n.º 32/18"], correct: "A" },
+            { q: "O ingresso normal na carreira específica do SME faz-se no posto de:", options: ["Comissário de Migração", "Inspector de Migração", "Agente de Migração de 3.ª Classe", "Superintendente de Migração", "Director Nacional", "Subcomissário de Migração"], correct: "C" },
+            { q: "O estrangeiro em situação irregular deve ser tratado:", options: ["Sem direitos", "Com humilhação pública", "Com dignidade e nos termos da lei", "Com violência preventiva", "Como condenado definitivo", "Fora de qualquer procedimento legal"], correct: "C" },
+            { q: "A Lei Penitenciária é:", options: ["Lei n.º 8/08, de 29 de Agosto", "Lei n.º 6/20, de 24 de Março", "Lei n.º 38/20, de 11 de Novembro", "Lei n.º 39/20, de 11 de Novembro", "Decreto Presidencial n.º 43/14", "Decreto Executivo n.º 413/26"], correct: "A" },
+            { q: "A finalidade da Lei Penitenciária é:", options: ["Apenas castigar o recluso", "Garantir a execução das penas e promover a reintegração social dos reclusos", "Substituir os tribunais", "Eliminar os direitos fundamentais dos reclusos", "Autorizar tortura em estabelecimentos prisionais", "Regular a carreira do SME"], correct: "B" },
+            { q: "O recluso mantém:", options: ["Nenhum direito", "Direitos fundamentais, salvo limitações legais decorrentes da condenação e da ordem e segurança do estabelecimento", "Apenas direito ao silêncio", "Apenas direito à visita", "Apenas direito ao trabalho", "Apenas direito à alimentação"], correct: "B" },
+            { q: "A posse de telemóvel pelo recluso é:", options: ["Permitida sempre", "Permitida apenas aos fins-de-semana", "Proibida", "Obrigatória", "Permitida mediante autorização verbal de outro recluso", "Livre em regime aberto"], correct: "C" },
+            { q: "O poder disciplinar sobre os reclusos é exercido pelo:", options: ["Director do estabelecimento prisional", "Visitante", "Advogado do recluso", "Jornalista", "Familiar do recluso", "Recluso mais antigo"], correct: "A" },
+            { q: "O Serviço de Protecção Civil e Bombeiros actua principalmente em:", options: ["Socorro, salvamento, combate a incêndios, protecção civil e resposta a emergências", "Julgamento penal", "Emissão de vistos", "Execução de penas", "Investigação patrimonial", "Administração eleitoral"], correct: "A" },
+            { q: "O regime da carreira específica do Serviço Nacional de Protecção Civil e Bombeiros foi aprovado pelo:", options: ["Decreto Presidencial n.º 36/14, de 18 de Fevereiro", "Decreto Presidencial n.º 41/14, de 21 de Fevereiro", "Decreto Presidencial n.º 43/14, de 21 de Fevereiro", "Lei n.º 8/08, de 29 de Agosto", "Lei n.º 6/20, de 24 de Março", "Decreto Executivo n.º 413/26"], correct: "A" },
+            { q: "O regime disciplinar dos funcionários do SNPCB foi aprovado pelo:", options: ["Decreto Presidencial n.º 41/14, de 21 de Fevereiro", "Decreto Presidencial n.º 36/14, de 18 de Fevereiro", "Decreto Presidencial n.º 43/14, de 21 de Fevereiro", "Decreto Presidencial n.º 179/17, de 9 de Agosto", "Lei n.º 39/20, de 11 de Novembro", "Lei n.º 38/20, de 11 de Novembro"], correct: "A" },
+            { q: "O ingresso normal na carreira específica de bombeiro faz-se no posto de:", options: ["Comissário Bombeiro", "Inspector Bombeiro", "Agente de 3.ª Classe", "Superintendente Bombeiro", "Subcomissário Bombeiro", "Comandante Provincial"], correct: "C" },
+            { q: "Para candidato a bombeiro mergulhador, exige-se:", options: ["Domínio da natação", "Licenciatura em Direito", "Curso de migração", "Curso de investigação criminal", "Experiência bancária", "Formação em jornalismo"], correct: "A" },
+            { q: "O Código de Conduta e Deontologia Profissional do Pessoal do MININT foi aprovado pelo:", options: ["Decreto Executivo n.º 413/26, de 17 de Agosto", "Decreto Presidencial n.º 32/18, de 7 de Fevereiro", "Lei n.º 6/20, de 24 de Março", "Lei n.º 8/08, de 29 de Agosto", "Decreto Presidencial n.º 41/14, de 21 de Fevereiro", "Decreto Presidencial n.º 36/14, de 18 de Fevereiro"], correct: "B" },
+            { q: "O Código de Conduta aplica-se:", options: ["Apenas à Polícia Nacional", "Apenas aos Oficiais Comissários", "Ao pessoal dos órgãos e serviços do MININT, incluindo PNA, SIC, SME, Serviço Penitenciário, Protecção Civil e Bombeiros, funcionários e agentes administrativos", "Apenas aos candidatos ainda não admitidos", "Apenas aos tribunais", "Apenas ao Ministério Público"], correct: "C" },
+            { q: "Segundo o Código, ética é:", options: ["Pena disciplinar", "Conjunto de valores e princípios que orientam a conduta profissional", "Documento de identificação", "Posto hierárquico", "Regime de aposentação", "Forma de detenção"], correct: "B" },
+            { q: "Deontologia significa:", options: ["Ausência de deveres", "Normas e deveres específicos da profissão no contexto do MININT", "Curso de condução", "Exame físico", "Pena criminal", "Sistema eleitoral"], correct: "B" },
+            { q: "O dever de sigilo profissional:", options: ["Termina quando cessam as funções", "Subsiste mesmo após a cessação do exercício das funções", "Só existe durante o horário laboral", "Pode ser ignorado em redes sociais", "Não abrange documentos", "Só se aplica aos motoristas"], correct: "B" },
+            { q: "O pessoal do MININT está impedido de:", options: ["Servir o interesse público", "Respeitar o cidadão", "Obter vantagem pessoal sobre informação adquirida no exercício das funções", "Cumprir a Constituição", "Agir com integridade", "Proteger dados dos cidadãos"], correct: "C" },
+            { q: "O património público deve ser usado:", options: ["Para fins pessoais", "Com economia, eficiência, eficácia e utilização racional", "Para empréstimos a amigos", "Para fins familiares", "Sem controlo", "Para venda informal"], correct: "B" },
+            { q: "Duas notas de demérito deontológico ao mesmo visado devem dar lugar à:", options: ["Promoção automática", "Responsabilização disciplinar", "Louvor imediato", "Licença de prémio", "Arquivamento obrigatório", "Aumento salarial automático"], correct: "B" },
+            { q: "A nota de mérito deontológico pode ocorrer após:", options: ["Cinco anos de trabalho sem nota de demérito deontológico", "Um mês de serviço", "Uma falta disciplinar", "Uma denúncia comprovada", "Um processo disciplinar", "Um acto de insubordinação"], correct: "A" },
+            { q: "As denúncias de violação do Código devem:", options: ["Ser sempre feitas de má-fé", "Ser acompanhadas de elementos de prova ou indícios fundamentados, sempre que disponíveis", "Ser sempre públicas", "Ser proibidas", "Ser ignoradas", "Ser feitas sem qualquer identificação em todos os casos"], correct: "B" },
+            { q: "O Código Penal Angolano foi aprovado pela:", options: ["Lei n.º 38/20, de 11 de Novembro", "Lei n.º 39/20, de 11 de Novembro", "Lei n.º 6/20, de 24 de Março", "Lei n.º 8/08, de 29 de Agosto", "Decreto Executivo n.º 413/26", "Decreto Presidencial n.º 32/18"], correct: "A" },
+            { q: "O Código do Processo Penal Angolano foi aprovado pela:", options: ["Lei n.º 39/20, de 11 de Novembro", "Lei n.º 38/20, de 11 de Novembro", "Lei n.º 8/08, de 29 de Agosto", "Lei n.º 6/20, de 24 de Março", "Decreto Presidencial n.º 41/14", "Decreto Presidencial n.º 36/14"], correct: "A" },
+            { q: "Direito Penal é o ramo do Direito que define:", options: ["Crimes, penas e medidas de segurança", "Apenas contratos comerciais", "Apenas regulamentos escolares", "Apenas regras eleitorais", "Apenas salários dos funcionários", "Apenas vistos de entrada"], correct: "A" },
+            { q: "Direito Processual Penal regula:", options: ["Investigação, acusação, julgamento e decisão penal", "Apenas cerimónias oficiais", "Apenas carreiras administrativas", "Apenas bombeiros mergulhadores", "Apenas publicidade institucional", "Apenas gestão de viaturas"], correct: "A" },
+            { q: "O princípio da legalidade penal significa que:", options: ["Pode haver crime sem lei", "A Polícia pode criar crimes por ordem verbal", "Não há crime nem pena sem lei anterior", "A vítima escolhe a pena", "O suspeito é sempre culpado", "O tribunal não precisa de lei"], correct: "C" },
+            { q: "Dolo significa:", options: ["Intenção ou aceitação consciente do resultado", "Falta de cuidado apenas", "Desconhecimento absoluto", "Acidente inevitável", "Pena disciplinar", "Documento oficial"], correct: "A" },
+            { q: "Negligência está ligada à:", options: ["Violação do dever de cuidado", "Intenção directa obrigatória", "Condenação sem processo", "Prova proibida", "Louvor institucional", "Promoção automática"], correct: "A" },
+            { q: "A tentativa ocorre quando:", options: ["O agente apenas pensa no crime", "O agente inicia a execução, mas o crime não se consuma por circunstâncias alheias à sua vontade", "O tribunal já condenou", "A vítima perdoou", "A Polícia arquivou o processo", "O arguido foi absolvido"], correct: "B" },
+            { q: "A presunção de inocência significa que:", options: ["Todo suspeito é culpado", "O arguido deve ser tratado como inocente até condenação definitiva nos termos da lei", "A Polícia pode condenar", "A vítima decide a sentença", "A confissão dispensa processo sempre", "A detenção é pena definitiva"], correct: "B" },
+            { q: "A prova ilícita é aquela:", options: ["Obtida por meios proibidos, como tortura, coacção ou violação ilegal de direitos", "Obtida legalmente", "Produzida por perito autorizado", "Recolhida com mandado", "Apresentada em tribunal", "Guardada em cadeia de custódia"], correct: "A" },
+            { q: "A Constituição da República de Angola é:", options: ["A Lei Suprema do Estado", "Um regulamento interno da PNA", "Um manual de candidatura", "Um contrato privado", "Uma ordem de serviço", "Um edital de concurso"], correct: "A" },
+            { q: "São órgãos de soberania da República de Angola:", options: ["Presidente da República, Assembleia Nacional e Tribunais", "PNA, SIC e SME", "MININT, MINSA e MINFIN", "Governos provinciais e administrações municipais", "Serviços Penitenciários e Bombeiros", "Empresas públicas"], correct: "A" },
+            { q: "A dignidade da pessoa humana exige que o agente:", options: ["Trate todos com respeito, incluindo vítima, suspeito, detido, recluso e estrangeiro", "Humilhe suspeitos", "Use força sempre em primeiro lugar", "Ignore a Constituição em operações", "Entregue suspeitos à população", "Substitua o tribunal"], correct: "A" },
+            { q: "Direitos humanos significam:", options: ["Impunidade", "Proibição de investigar crimes", "Protecção da dignidade humana e limitação do abuso", "Proibição de deter em flagrante delito", "Direito de desobedecer à lei", "Eliminação da autoridade pública"], correct: "C" },
+            { q: "O uso da força deve ser:", options: ["Sempre máximo", "Necessário, adequado e proporcional", "Determinado pela raiva do agente", "Usado para castigar", "Livre e ilimitado", "Aplicado por pressão popular"], correct: "B" },
+            { q: "A tortura é:", options: ["Permitida em crimes graves", "Permitida quando houver ordem superior", "Proibida e incompatível com a dignidade humana", "Permitida para obter confissão", "Permitida contra reincidentes", "Aceitável quando não houver testemunhas"], correct: "C" },
+            { q: "A probidade exige que o agente:", options: ["Aceite vantagens indevidas", "Use o cargo para favorecer familiares", "Actue com honestidade e rejeite benefícios indevidos", "Venda informação reservada", "Use viatura pública para fins privados", "Proteja infractores influentes"], correct: "C" },
+            { q: "A urbanidade significa:", options: ["Tratamento respeitoso, educado e correcto no relacionamento com o cidadão", "Agressividade funcional", "Arrogância institucional", "Desprezo pelo público", "Desobediência à lei", "Corrupção administrativa"], correct: "A" },
+            { q: "O atendimento ao cidadão deve ser:", options: ["Respeitoso, claro, imparcial e eficiente", "Humilhante e demorado", "Reservado apenas a pessoas influentes", "Discriminatório", "Feito sem registo quando necessário", "Baseado em favores"], correct: "A" },
+            { q: "O verdadeiro patriotismo nos órgãos do MININT consiste em:", options: ["Usar a farda como privilégio pessoal", "Servir Angola com legalidade, disciplina, honestidade e respeito pelo cidadão", "Favorecer familiares", "Ignorar a Constituição", "Confundir Estado com interesse privado", "Praticar abuso em nome da ordem"], correct: "B" },
+            { q: "Na frase “O candidato estudou todos os manuais”, o sujeito é:", options: ["Estudou", "Todos os manuais", "O candidato", "Manuais", "Todos", "Estudou todos"], correct: "C" },
+            { q: "A frase correcta é:", options: ["Os candidato estudam.", "Os candidatos estuda.", "Os candidatos estudam.", "O candidatos estudam.", "As candidato estudam.", "Os candidatos estudou."], correct: "C" },
+            { q: "Não se deve separar por vírgula:", options: ["Elementos de uma enumeração", "Expressões explicativas", "Sujeito e predicado", "Vocativos", "Expressões introdutórias", "Orações intercaladas"], correct: "C" },
+            { q: "A palavra “probidade” está mais próxima de:", options: ["Corrupção", "Honestidade", "Violência", "Parcialidade", "Desleixo", "Insubordinação"], correct: "B" },
+            { q: "“Flagrante delito” escreve-se correctamente com:", options: ["Fragrante", "Flagante", "Flagrante", "Fragrante", "Fragrância", "Flagrância"], correct: "C" },
+            { q: "Complete a sequência: 4, 8, 16, 32, 64, ...", options: ["80", "96", "100", "112", "128", "140"], correct: "E" },
+            { q: "Complete a sequência: 2, 5, 10, 17, 26, ...", options: ["35", "36", "37", "38", "39", "40"], correct: "C" },
+            { q: "Complete a sequência de letras: B, D, G, K, P, ...", options: ["T", "U", "V", "W", "X", "Z"], correct: "C" },
+            { q: "Se todos os agentes disciplinados cumprem ordens legais, e Manuel é agente disciplinado, então:", options: ["Manuel já foi promovido", "Manuel pertence ao SME", "Manuel cumpre ordens legais", "Manuel é Comissário", "Manuel está reformado", "Manuel é condenado"], correct: "C" },
+            { q: "Qual palavra não pertence ao grupo?", options: ["Legalidade", "Probidade", "Urbanidade", "Disciplina", "Corrupção", "Lealdade"], correct: "E" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        // Carregar perguntas salvas pelo Admin anteriormente (se houver)
+        if (localStorage.getItem('minint_questions_70')) {
+            try {
+                questionsData = JSON.parse(localStorage.getItem('minint_questions_70'));
+            } catch(e) {}
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToMenu() {
+            showScreen('screen-menu');
+        }
+
+        function startQuiz() {
+            currentIdx = 0;
+            score = 0;
+            showScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qObj = questionsData[currentIdx];
+            document.getElementById('question-progress').innerText = `Pergunta ${currentIdx + 1} de ${questionsData.length}`;
+            document.getElementById('score-counter').innerText = `Acertos: ${score}`;
+            document.getElementById('question-text').innerText = `${currentIdx + 1}. ${qObj.q}`;
+            
+            const banner = document.getElementById('feedback-banner');
+            banner.style.display = 'none';
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+            qObj.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${letters[index]}) ${opt}`;
+                btn.onclick = () => selectOption(letters[index], btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedLetter, btnElement) {
+            const qObj = questionsData[currentIdx];
+            const allButtons = document.querySelectorAll('.option-btn');
+            
+            allButtons.forEach(b => b.disabled = true);
+
+            const banner = document.getElementById('feedback-banner');
+            banner.style.display = 'block';
+
+            if (selectedLetter === qObj.correct) {
+                btnElement.classList.add('correct');
+                banner.className = 'feedback-banner success';
+                banner.innerText = '🎉 Resposta Certa! Parabéns!';
+                score++;
+                playSound('correct');
+            } else {
+                btnElement.classList.add('incorrect');
+                banner.className = 'feedback-banner error';
+                banner.innerText = `❌ Resposta Errada! A correta era a opção ${qObj.correct}.`;
+                playSound('incorrect');
+
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                const correctIdx = letters.indexOf(qObj.correct);
+                if (allButtons[correctIdx]) {
+                    allButtons[correctIdx].classList.add('correct');
+                }
+            }
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < questionsData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1800);
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                loadQuestion();
+            }
+        }
+
+        function exitQuiz() {
+            if (confirm('Deseja realmente sair da simulação atual?')) {
+                goToMenu();
+            }
+        }
+
+        function showResults() {
+            showScreen('screen-results');
+            document.getElementById('final-score').innerText = `${score} / ${questionsData.length}`;
+        }
+
+        // Atalho secreto: Clique 3 vezes seguidas no título "Aprender - MININT" para abrir o acesso Admin restrito
+        let clickCount = 0;
+        function secretAdminAccess() {
+            clickCount++;
+            if (clickCount >= 3) {
+                clickCount = 0;
+                document.getElementById('admin-pass').value = '';
+                showScreen('screen-admin-login');
+            }
+            setTimeout(() => { clickCount = 0; }, 2000);
+        }
+
+        function verifyAdmin() {
+            const pass = document.getElementById('admin-pass').value;
+            // Senha padrão de administrador
+            if (pass === 'admin123') {
+                showScreen('screen-admin-panel');
+            } else {
+                alert('Senha incorreta! Acesso negado.');
+            }
+        }
+
+        function addNewQuestion() {
+            const q = document.getElementById('new-q').value.trim();
+            const a = document.getElementById('new-a').value.trim();
+            const b = document.getElementById('new-b').value.trim();
+            const c = document.getElementById('new-c').value.trim();
+            const d = document.getElementById('new-d').value.trim();
+            const e = document.getElementById('new-e').value.trim();
+            const f = document.getElementById('new-f').value.trim();
+            const correct = document.getElementById('new-correct').value;
+
+            if (!q || !a || !b) {
+                alert('Preencha a pergunta e pelo menos as alternativas A e B.');
+                return;
+            }
+
+            const newObj = {
+                q: q,
+                options: [a, b, c, d, e, f].filter(item => item !== ""),
+                correct: correct
+            };
+
+            questionsData.push(newObj);
+            localStorage.setItem('minint_questions_70', JSON.stringify(questionsData));
+
+            alert('Nova pergunta adicionada com sucesso!');
+            
+            document.getElementById('new-q').value = '';
+            document.getElementById('new-a').value = '';
+            document.getElementById('new-b').value = '';
+            document.getElementById('new-c').value = '';
+            document.getElementById('new-d').value = '';
+            document.getElementById('new-e').value = '';
+            document.getElementById('new-f').value = '';
+            
+            goToMenu();
+        }
+    </script>
+</body>
+</html>
